@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+
+
+  <!-- ✅ Compute leg offsets based on base size and leg radius -->
+  <xacro:property name="leg_offset_x" value="${(base_length / 2) - leg_radius}"/>
+  <xacro:property name="leg_offset_y" value="${(base_width / 2) - leg_radius}"/>
+  <xacro:property name="leg_offset_z" value="${- (base_height / 2)}"/>
+
+
+
+  <!-- ✅ Leg Macro -->
+  <xacro:macro name="leg" params="leg_name offset_x offset_y offset_z">
+    <link name="${leg_name}_link">
+      <visual>
+        <geometry>
+          <cylinder radius="${leg_radius}" length="${leg_length}"/>
+        </geometry>
+        <origin xyz="0 0 ${-leg_length/2}" rpy="0 0 0" />
+        <material name="grey" />
+      </visual>
+
+      <collision>
+        <geometry>
+          <cylinder radius="${leg_radius}" length="${leg_length}"/>
+        </geometry>
+        <origin xyz="0 0 ${-leg_length/2}" rpy="0 0 0"/>
+      </collision>
+
+      <!-- ✅ Cylinder inertia macro usage -->
+      <xacro:cylinder_inertia m="0.2" r="${leg_radius}" l="${leg_length}" 
+                              o_xyz="0 0 ${-leg_length/2}" o_rpy="0 0 0"/>
+    </link>
+
+    <joint name="base_${leg_name}_joint" type="fixed">
+      <parent link="base_link" />
+      <child link="${leg_name}_link" />
+      <origin xyz="${offset_x} ${offset_y} ${offset_z}" rpy="0 0 0" />
+      <axis xyz="0 0 0" />
+    </joint>
+  </xacro:macro>
+
+  <!-- ✅ Links -->
+  <link name="base_footprint" />
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(find my_robot_description)/meshes/board.glb" scale="${base_length} ${base_width} ${base_height}"/>     
+      </geometry>
+      </visual>
+
+    <collision>
+      <geometry>
+        <box size="${base_length} ${base_width} ${base_height}" />
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+    </collision>
+
+    <!-- ✅ Box inertia macro usage -->
+    <xacro:box_inertia m="2.0" x="${base_length}" y="${base_width}" z="${base_height}"
+                       o_xyz="0 0 0" o_rpy="0 0 0"/>
+  </link>
+
+  <!-- ✅ Joints -->
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <origin xyz="0 0 ${leg_length + leg_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ✅ Instantiate legs using macro -->
+  <xacro:leg leg_name="front_right_leg" 
+             offset_x="${leg_offset_x}" 
+             offset_y="${leg_offset_y}" 
+             offset_z="${leg_offset_z}" />
+  <xacro:leg leg_name="front_left_leg" 
+             offset_x="${-leg_offset_x}" 
+             offset_y="${leg_offset_y}" 
+             offset_z="${leg_offset_z}" />
+  <xacro:leg leg_name="back_right_leg" 
+             offset_x="${leg_offset_x}" 
+             offset_y="${-leg_offset_y}" 
+             offset_z="${leg_offset_z}" />
+  <xacro:leg leg_name="back_left_leg" 
+             offset_x="${-leg_offset_x}" 
+             offset_y="${-leg_offset_y}" 
+             offset_z="${leg_offset_z}" />
+
+</robot>

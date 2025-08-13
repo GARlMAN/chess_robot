@@ -1,0 +1,182 @@
+#include <gz/plugin/Register.hh>
+#include <gz/sim/Model.hh>
+#include <gz/sim/System.hh>
+#include <gz/sim/Entity.hh>
+#include <gz/sim/EntityComponentManager.hh>
+#include <gz/sim/components/Joint.hh>
+#include <gz/sim/components/JointType.hh>
+#include <gz/sim/components/Name.hh>
+#include <gz/sim/components/ParentEntity.hh>
+#include <gz/sim/components/Link.hh>
+#include <gz/sim/components/Model.hh>
+#include <gz/transport/Node.hh>
+#include <gz/msgs/boolean.pb.h>
+#include <gz/msgs/stringmsg.pb.h>
+#include <sdf/Joint.hh>
+#include <gz/sim/components/DetachableJoint.hh>
+#include <string>
+#include <sstream>
+#include <iostream>
+#include <thread>
+#include <chrono>
+
+
+using namespace gz;
+using namespace sim;
+
+class MagneticPlugin : public System,
+                       public ISystemConfigure,
+                       public ISystemUpdate
+{
+public:
+    void Configure(const Entity &entity,
+                   const std::shared_ptr<const sdf::Element> &,
+                   EntityComponentManager &_ecm,
+                   EventManager &) override
+    {
+        std::cout << "\n[MagneticPlugin] Configuring plugin for entity: " << entity << std::endl;
+        
+        // Store the model for potential future use
+        this->model = Model(entity);
+        this->pen_link_name = "pen_endfactor";  // Always attach from this link
+
+    // Set up transport
+    this->node.Subscribe("/magnetic/command", &MagneticPlugin::OnCommandMsg, this);
+    this->status_pub = this->node.Advertise<gz::msgs::Boolean>("/magnetic/status");
+
+        
+      // Also try with a small delay using a separate thread  
+        std::thread([this, &_ecm]() {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+            std::cout << "[MagneticPlugin] Attempting to find links after 5s total delay:" << std::endl;
+            this->listAllLinks(_ecm);
+        }).detach();
+        
+        std::cout << "[MagneticPlugin] Configure finished.\n" << std::endl;
+    }
+
+
+  void Update(const UpdateInfo &, EntityComponentManager &_ecm) override
+  {
+    if (this->attach_requested && this->magnetic_joint_entity == kNullEntity)
+    {
+        // Check if pen link is available
+        if (this->pen_link_entity == kNullEntity)
+        {
+            std::cerr << "[MagneticPlugin] ERROR: Cannot attach - pen link not found!\n";
+            this->attach_requested = false;
+            return;
+        }
+      // Find target link
+      auto target_entities = _ecm.EntitiesByComponents(components::Link(), components::Name(this->target_link_name));
+      if (target_entities.empty())
+      {
+        std::cerr << "[MagneticPlugin] ERROR: Target link '" << this->target_link_name << "' not found.\n";
+        this->attach_requested = false;
+        return;
+      }
+      Entity target_link = *target_entities.begin();
+      
+      this->CreateMagneticJoint(_ecm, target_link);
+      
+      // Publish status
+      gz::msgs::Boolean status_msg;
+      status_msg.set_data(true);
+      this->status_pub.Publish(status_msg);
+      this->attach_requested = false;
+      
+      std::cout << "[MagneticPlugin] Attached to link: " << this->target_link_name << std::endl;
+    }
+
+  }
+
+private:
+
+
+void CreateMagneticJoint(EntityComponentManager &_ecm, Entity target_link)
+{
+  if (this->pen_link_entity == kNullEntity || target_link == kNullEntity)
+  {
+    std::cerr << "[MagneticPlugin] ERROR: Invalid parent or child entity for joint creation.\n";
+    return;
+  }
+
+  // Create a new entity and attach the detachable joint component
+  this->magnetic_joint_entity = _ecm.CreateEntity();
+
+  gz::sim::components::DetachableJointInfo info{
+    this->pen_link_entity,
+    target_link,
+    "fixed"
+  };
+
+  _ecm.CreateComponent(this->magnetic_joint_entity, gz::sim::components::DetachableJoint(info));
+
+  std::cout << "[MagneticPlugin] Detachable fixed joint requested between pen and pawn.\n";
+}
+    
+    void listAllLinks(EntityComponentManager &_ecm)
+    {
+        // Try different approaches to find entities
+        
+        // Method 2: Find all entities with just Link component
+        auto allLinks = _ecm.EntitiesByComponents(components::Link());
+        std::cout << "  Method 2 - Found " << allLinks.size() << " entities with Link component:" << std::endl;
+        
+        for (const auto &linkEntity : allLinks)
+        {
+            const auto *nameComp = _ecm.Component<components::Name>(linkEntity);
+            std::string name = nameComp ? nameComp->Data() : "NO_NAME";
+            std::cout << "    - Link Entity: " << linkEntity << " Name: " << name << std::endl;
+        }
+        
+        // Final attempt to find pen link
+        if (this->pen_link_entity == kNullEntity)
+        {
+            auto pen_entities = _ecm.EntitiesByComponents(components::Link(), components::Name(this->pen_link_name));
+            if (!pen_entities.empty())
+            {
+            this->pen_link_entity = *pen_entities.begin();
+            std::cout << "[MagneticPlugin] Found pen link after 2s delay: " << this->pen_link_entity << std::endl;
+            }
+            else
+            {
+            std::cerr << "[MagneticPlugin] ERROR: Still cannot find pen link after 2s delay!" << std::endl;
+            }
+      }
+        std::cout << "  ---- End of link listing ----" << std::endl;
+    }
+
+  void OnCommandMsg(const gz::msgs::StringMsg &msg)
+  {
+    const std::string &cmd = msg.data();
+    if (cmd.rfind("attach:", 0) == 0)
+    {
+      this->target_link_name = cmd.substr(7);  // Extract link name after "attach:"
+      this->attach_requested = true;
+      std::cout << "[MagneticPlugin] Attach requested for: " << this->target_link_name << std::endl;
+    }
+    else if (cmd == "detach")
+    {
+      this->detach_requested = true;
+      std::cout << "[MagneticPlugin] Detach requested" << std::endl;
+    }
+  }
+
+    Model model{kNullEntity};
+    Entity pen_link_entity{kNullEntity};
+    Entity pawn_link_entity{kNullEntity};
+    Entity magnetic_joint_entity{kNullEntity};
+    Entity attached_target{kNullEntity};
+    std::string pen_link_name{"pen_endfactor"};
+    std::string target_link_name;
+    bool attach_requested{false};
+    bool detach_requested{false};
+    transport::Node node;
+    transport::Node::Publisher status_pub;
+
+};
+
+GZ_ADD_PLUGIN(MagneticPlugin, System, ISystemConfigure, ISystemUpdate)
+GZ_ADD_PLUGIN_ALIAS(MagneticPlugin, "gz::sim::systems::MagneticPlugin")
+GZ_ADD_PLUGIN_ALIAS(MagneticPlugin, "magnetic_plugin")

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot name="my_robot" xmlns:xacro="http://ros.org/wiki/xacro">
+    <xacro:include filename="common_properties.urdf.xacro" />
+    <xacro:include filename="chess_board.urdf.xacro" />
+    <xacro:include filename="robot_arm.urdf.xacro" />
+    <xacro:include filename="ros2_control.urdf.xacro" />
+    
+    <!-- <xacro:include filename="full_robot.urdf.xacro" /> -->
+
+
+
+  <joint name="arm_leg_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="x_carriage"/>
+    <origin xyz="0 ${-base_length/2} ${leg_length -pen_height}" rpy="0 0 0"/>
+  </joint>
+
+</robot>

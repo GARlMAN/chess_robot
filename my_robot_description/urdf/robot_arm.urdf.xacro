@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:property name="pen_height" value="0.1"/>
+
+   <!-- ✅ X Carriage -->
+ <!-- ✅ X Carriage -->
+  <link name="x_carriage">
+    <visual>
+      <geometry>
+        <box size="${base_length} 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${base_length} 0.05 0.05"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </collision>
+    <xacro:box_inertia m="1.0" x="${base_length}" y="0.05" z="0.05" o_xyz="0 0 0" o_rpy="0 0 0"/>
+  </link>
+
+  <!-- ✅ Y Carriage -->
+  <link name="y_carriage">
+    <visual>
+      <geometry>
+        <box size="0.05 ${base_width} 0.05"/>
+      </geometry>
+      <origin xyz="0 ${base_width/2} 0"/>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.05 ${base_width} 0.05"/>
+      </geometry>
+      <origin xyz="0 ${base_width/2} 0"/>
+    </collision>
+    <xacro:box_inertia m="0.8" x="0.05" y="${base_width}" z="0.05" o_xyz="0 ${base_width/2} 0" o_rpy="0 0 0"/>
+  </link>
+
+  <!-- ✅ Pen Z Slider -->
+  <link name="pen_z_slider">
+    <visual>
+      <geometry>
+        <box size="0.02 0.02 0.02"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.02 0.02 0.02"/>
+      </geometry>
+      <origin xyz="0 0 0"/>
+    </collision>
+    <xacro:box_inertia m="0.1" x="0.02" y="0.02" z="0.02" o_xyz="0 0 0" o_rpy="0 0 0"/>
+  </link>
+
+  <!-- ✅ Pen End Effector -->
+  <link name="pen_endfactor">
+    <visual>
+      <geometry>
+        <box size="0.025 0.025 ${pen_height}"/>
+      </geometry>
+      <origin xyz="0 0 -${pen_height/2}"/>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.025 0.025 ${pen_height}"/>
+      </geometry>
+      <origin xyz="0 0 -${pen_height/2}"/>
+    </collision>
+    <xacro:box_inertia m="0.05" x="0.025" y="0.025" z="${pen_height}" o_xyz="0 0 -${pen_height/2}" o_rpy="0 0 0"/>
+  </link>
+
+  <!-- ✅ Joint y_carriage slides along x_carriage (X axis) -->
+  <joint name="y_slide" type="prismatic">
+    <parent link="x_carriage"/>
+    <child link="y_carriage"/>
+    <origin xyz="-${base_length/2} 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit effort="10" velocity="1.0" lower="0.0" upper="${base_length}"/>
+  </joint>
+
+  <!-- ✅ Joint pen_z_slider slides along y_carriage (Y axis) -->
+  <joint name="pen_slide" type="prismatic">
+    <parent link="y_carriage"/>
+    <child link="pen_z_slider"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="5" velocity="1.0" lower="0.0" upper="${base_width}"/>
+  </joint>
+
+  <!-- ✅ Joint pen_endfactor slides along pen_z_slider (Z axis) -->
+  <joint name="pen_updown" type="prismatic">
+    <parent link="pen_z_slider"/>
+    <child link="pen_endfactor"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="2" velocity="0.5" lower="0.0" upper="0.1"/>
+  </joint>
+
+</robot>
+

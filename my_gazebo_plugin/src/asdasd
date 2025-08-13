@@ -1,0 +1,73 @@
+#include <gz/plugin/Register.hh>
+#include <gz/sim/System.hh>
+#include <gz/sim/Model.hh>
+#include <gz/sim/EntityComponentManager.hh>
+#include <gz/sim/components/Link.hh>
+#include <gz/sim/components/Name.hh>
+#include <gz/sim/components/Model.hh>
+#include <iostream>
+#include <thread>
+#include <chrono>
+
+using namespace gz;
+using namespace sim;
+
+class MagneticPlugin : public System,
+                      public ISystemConfigure
+{
+public:
+    void Configure(const Entity &entity,
+                   const std::shared_ptr<const sdf::Element> &,
+                   EntityComponentManager &_ecm,
+                   EventManager &) override
+    {
+        std::cout << "\n[MagneticPlugin] Configuring plugin for entity: " << entity << std::endl;
+        
+        // Store the model for potential future use
+        this->model = Model(entity);
+        
+        // Try to find links immediately
+
+        
+      // Also try with a small delay using a separate thread  
+        std::thread([this, &_ecm]() {
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            std::cout << "[MagneticPlugin] Attempting to find links after 500ms delay:" << std::endl;
+            this->listAllLinks(_ecm);
+            
+            std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+            std::cout << "[MagneticPlugin] Attempting to find links after 2s total delay:" << std::endl;
+            this->listAllLinks(_ecm);
+        }).detach();
+        
+        std::cout << "[MagneticPlugin] Configure finished.\n" << std::endl;
+    }
+
+private:
+    Model model{kNullEntity};
+    
+    void listAllLinks(EntityComponentManager &_ecm)
+    {
+        // Try different approaches to find entities
+        
+        // Method 2: Find all entities with just Link component
+        auto allLinks = _ecm.EntitiesByComponents(components::Link());
+        std::cout << "  Method 2 - Found " << allLinks.size() << " entities with Link component:" << std::endl;
+        
+        for (const auto &linkEntity : allLinks)
+        {
+            const auto *nameComp = _ecm.Component<components::Name>(linkEntity);
+            std::string name = nameComp ? nameComp->Data() : "NO_NAME";
+            std::cout << "    - Link Entity: " << linkEntity << " Name: " << name << std::endl;
+        }
+        
+
+        std::cout << "  ---- End of link listing ----" << std::endl;
+    }
+};
+
+GZ_ADD_PLUGIN(MagneticPlugin,
+              System,
+              ISystemConfigure)
+GZ_ADD_PLUGIN_ALIAS(MagneticPlugin, "gz::sim::systems::MagneticPlugin")
+GZ_ADD_PLUGIN_ALIAS(MagneticPlugin, "magnetic_plugin")

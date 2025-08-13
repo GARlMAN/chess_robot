@@ -1,0 +1,45 @@
+controller_manager:
+  ros__parameters:  # ➔ Use `ros__parameters` with double underscores
+
+    update_rate: 10
+    # ues_sim_time: true
+
+    # ✅ Arm controller (JointTrajectoryController)
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    # ✅ Pen end effector controller (ForwardCommandController)
+    pen_endfactor_controller:
+      type: forward_command_controller/ForwardCommandController
+
+    # ✅ Joint state broadcaster
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+
+arm_controller:
+  ros__parameters:
+
+    joints:
+      - y_slide
+      - pen_slide
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+
+    # constraints:
+    #   goal_time: 0.5
+    #   stopped_velocity_tolerance: 0.01
+    #   y_slide: { trajectory: 0.1, goal: 0.1 }
+    #   pen_slide: { trajectory: 0.1, goal: 0.1 }
+
+pen_endfactor_controller:
+  ros__parameters:
+
+    joints:
+      - pen_updown
+
+    interface_name: position

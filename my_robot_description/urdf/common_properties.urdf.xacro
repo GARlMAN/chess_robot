@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ✅ Define parameters -->
+  <xacro:property name="base_length" value="0.4"/>
+  <xacro:property name="base_width" value="0.4"/>
+  <xacro:property name="base_height" value="0.05"/>
+
+  <xacro:property name="leg_radius" value="0.02"/>
+  <xacro:property name="leg_length" value="${0.2 - 0.01}"/>
+
+
+  <xacro:property name="pen_height" value="0.1"/>
+
+
+
+  <!-- ✅ Materials -->
+  <material name="blue">
+    <color rgba="0 0 0.5 1" />
+  </material>
+
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1" />
+  </material>
+
+    <material name="chessboard_texture">
+        <texture filename="package://my_robot_description/rviz/chess.png"/>
+    </material>
+
+    <xacro:macro name="box_inertia" params="m x y z o_xyz o_rpy">
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(m/12) * (y*y + z*z)}" ixy="0" ixz="0"
+                     iyy="${(m/12) * (x*x + z*z)}" iyz="0"
+                     izz="${(m/12) * (x*x + y*y)}" />
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="cylinder_inertia" params="m r l o_xyz o_rpy">
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(m/12) * (3*r*r + l*l)}" ixy="0" ixz="0"
+                     iyy="${(m/12) * (3*r*r + l*l)}" iyz="0"
+                     izz="${(m/2) * (r*r)}" />
+        </inertial>
+    </xacro:macro>
+
+    <gazebo>
+      <plugin name="gz_ros2_control::GazeboSimROS2ControlPlugin" filename="gz_ros2_control-system">
+        <parameters>/home/gari/Documents/ROS2/chess_robot/src/my_robot_controller/config/my_robot_controller.yaml</parameters>
+        <!-- <parameters>$(find my_robot_controller)/config/my_robot_controller.yaml</parameters> -->
+      </plugin>
+    </gazebo>
+
+
+
+
+
+</robot>
