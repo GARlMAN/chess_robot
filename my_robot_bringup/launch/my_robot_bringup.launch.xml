@@ -5,7 +5,9 @@
          value="$(find-pkg-share my_robot_description)/pieces_urdf/pawn2.urdf" />
     <let name="gazebo_config_path"
          value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml" />
-
+       <!-- Set environment variables for NVIDIA GPU -->
+       <set_env name="__NV_PRIME_RENDER_OFFLOAD" value="1"/>
+       <set_env name="__GLX_VENDOR_LIBRARY_NAME" value="nvidia"/>
 
 
     <let name="rviz_config_path"
@@ -17,18 +19,75 @@
     </node>
 
     <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
-    <arg name="gz_args" value="$(find-pkg-share my_robot_bringup)/worlds/save_world.sdf -r" />
+       <arg name="gz_args" value="$(find-pkg-share my_robot_bringup)/worlds/save_world.sdf -r" />
     </include>
 
 
 
-<!-- spawning pawns -->
+<!-- spawning backlayer -->
  <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
         output="screen"
-        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/pawn.urdf -name pawn -x -0.111 -y -0.111 -z 0.25" />
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/rookA8.urdf -name rookA8 -x 0.1123 -y 0.1123 -z 0.25" />
  <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
         output="screen"
-        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/pawn2.urdf -name pawn2 -x -0.111 -y -0.111 -z 0.25" />
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/KnightB8.urdf -name KnightB8 -x 0.1123 -y 0.0802 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/BishopC8.urdf -name BishopC8 -x 0.1123 -y 0.0481 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/Queen.urdf -name Queen -x 0.1123 -y 0.016 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/King.urdf -name King -x 0.1123 -y -0.0160 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/BishopF8.urdf -name BishopF8 -x 0.1123 -y -0.0481 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/KnightG8.urdf -name KnightG8 -x 0.1123 -y -0.0802 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/rookH8.urdf -name rookH8 -x 0.1123 -y -0.1123 -z 0.25" />
+
+
+
+
+<!-- spawning enemy pawns -->
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnA7.urdf -name PawnA7 -x 0.0802 -y 0.1123 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnB7.urdf -name PawnB7 -x 0.0802 -y 0.0802 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnC7.urdf -name PawnC7 -x 0.0802 -y 0.0481 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnD7.urdf -name PawnD7 -x 0.0802 -y 0.016 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnE7.urdf -name PawnE7 -x 0.0802 -y -0.0160 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnF7.urdf -name PawnF7 -x 0.0802 -y -0.0481 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnG7.urdf -name PawnG7 -x 0.0802 -y -0.0802 -z 0.25" />
+ <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/PawnH7.urdf -name PawnH7 -x 0.0802 -y -0.1123 -z 0.25" />
+
+
+
+
+ <!-- <node pkg="ros_gz_sim" exec="create" name="spawn_pawn"
+        output="screen"
+        args="-file $(find-pkg-share my_robot_description)/pieces_urdf/pawn2.urdf -name pawn2 -x -0.111 -y -0.111 -z 0.25" /> -->
+
+
+
     <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />
 
 
@@ -44,8 +103,8 @@
     <!-- <node name="joint_state_publisher_gui" pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui"/> -->
 
 
-    <node pkg="rviz2" exec="rviz2" output="screen"
-          args="-d $(var rviz_config_path)" />
+    <!-- <node pkg="rviz2" exec="rviz2" output="screen"
+          args="-d $(var rviz_config_path)" /> -->
 
 
     <node pkg="controller_manager" exec="spawner" output="screen" args="joint_state_broadcaster --controller-manager /controller_manager"/>

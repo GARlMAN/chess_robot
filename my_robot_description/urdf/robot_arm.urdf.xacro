@@ -82,7 +82,7 @@
     <child link="y_carriage"/>
     <origin xyz="-${base_length/2} 0 0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit effort="10" velocity="1.0" lower="0.0" upper="${base_length}"/>
+    <limit effort="10" velocity="2.0" lower="0.0" upper="${base_length}"/>
   </joint>
 
   <!-- ✅ Joint pen_z_slider slides along y_carriage (Y axis) -->
@@ -91,7 +91,7 @@
     <child link="pen_z_slider"/>
     <origin xyz="0 0 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit effort="5" velocity="1.0" lower="0.0" upper="${base_width}"/>
+    <limit effort="5" velocity="2.0" lower="0.0" upper="${base_width}"/>
   </joint>
 
   <!-- ✅ Joint pen_endfactor slides along pen_z_slider (Z axis) -->

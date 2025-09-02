@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot name="my_robot">
+
+  <!-- Groups -->
+  <!-- Planning Group -->
+  <group name="arm">
+    <joint name="y_slide"/>
+    <joint name="pen_slide"/>
+  </group>
+
+  <!-- Group States -->
+  <group_state name="home" group="arm">
+    <joint name="y_slide" value="0.2"/>
+    <joint name="pen_slide" value="0.2"/>
+  </group_state>
+
+
+    <disable_collisions link1="x_carriage" link2="y_carriage" reason="Never"/>
+    <disable_collisions link1="x_carriage" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="x_carriage" link2="pen_endfactor" reason="Never"/>
+    <disable_collisions link1="y_carriage" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="y_carriage" link2="pen_endfactor" reason="Never"/>
+    <disable_collisions link1="pen_z_slider" link2="pen_endfactor" reason="Never"/>
+    
+    <!-- Base and legs with moving parts -->
+    <disable_collisions link1="base_footprint" link2="x_carriage" reason="Never"/>
+    <disable_collisions link1="base_footprint" link2="y_carriage" reason="Never"/>
+    <disable_collisions link1="base_footprint" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="base_footprint" link2="pen_endfactor" reason="Never"/>
+    
+    <disable_collisions link1="base_link" link2="x_carriage" reason="Never"/>
+    <disable_collisions link1="base_link" link2="y_carriage" reason="Never"/>
+    <disable_collisions link1="base_link" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="base_link" link2="pen_endfactor" reason="Never"/>
+    
+    <!-- All legs with moving parts -->
+    <disable_collisions link1="front_right_leg_link" link2="x_carriage" reason="Never"/>
+    <disable_collisions link1="front_right_leg_link" link2="y_carriage" reason="Never"/>
+    <disable_collisions link1="front_right_leg_link" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="front_right_leg_link" link2="pen_endfactor" reason="Never"/>
+    
+    <disable_collisions link1="front_left_leg_link" link2="x_carriage" reason="Never"/>
+    <disable_collisions link1="front_left_leg_link" link2="y_carriage" reason="Never"/>
+    <disable_collisions link1="front_left_leg_link" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="front_left_leg_link" link2="pen_endfactor" reason="Never"/>
+    
+    <disable_collisions link1="back_right_leg_link" link2="x_carriage" reason="Never"/>
+    <disable_collisions link1="back_right_leg_link" link2="y_carriage" reason="Never"/>
+    <disable_collisions link1="back_right_leg_link" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="back_right_leg_link" link2="pen_endfactor" reason="Never"/>
+    
+    <disable_collisions link1="back_left_leg_link" link2="x_carriage" reason="Never"/>
+    <disable_collisions link1="back_left_leg_link" link2="y_carriage" reason="Never"/>
+    <disable_collisions link1="back_left_leg_link" link2="pen_z_slider" reason="Never"/>
+    <disable_collisions link1="back_left_leg_link" link2="pen_endfactor" reason="Never"/>
+    
+    <!-- Base components with each other -->
+    <disable_collisions link1="base_link" link2="base_footprint" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="front_right_leg_link" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="front_left_leg_link" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="back_right_leg_link" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="back_left_leg_link" reason="Adjacent"/>
+    
+    <!-- Legs with each other -->
+    <disable_collisions link1="front_right_leg_link" link2="front_left_leg_link" reason="Never"/>
+    <disable_collisions link1="front_right_leg_link" link2="back_right_leg_link" reason="Never"/>
+    <disable_collisions link1="front_right_leg_link" link2="back_left_leg_link" reason="Never"/>
+    <disable_collisions link1="front_left_leg_link" link2="back_right_leg_link" reason="Never"/>
+    <disable_collisions link1="front_left_leg_link" link2="back_left_leg_link" reason="Never"/>
+    <disable_collisions link1="back_right_leg_link" link2="back_left_leg_link" reason="Never"/>
+    
+    <!-- Legs with base_footprint -->
+    <disable_collisions link1="base_footprint" link2="front_right_leg_link" reason="Never"/>
+    <disable_collisions link1="base_footprint" link2="front_left_leg_link" reason="Never"/>
+    <disable_collisions link1="base_footprint" link2="back_right_leg_link" reason="Never"/>
+    <disable_collisions link1="base_footprint" link2="back_left_leg_link" reason="Never"/>
+
+</robot>
